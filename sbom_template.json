@@ -1,0 +1,27 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "serialNumber": "urn:uuid:<AUTO_GENERATED>",
+  "metadata": {
+    "timestamp": "<ISO8601_TIMESTAMP>",
+    "tools": [
+      {
+        "vendor": "ChaosForge",
+        "name": "HIS Supply Chain Sentinel",
+        "version": "0.1.0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "<PACKAGE_NAME>",
+      "version": "<PACKAGE_VERSION>",
+      "license": "<LICENSE>",
+      "purl": "<PACKAGE_URL>",
+      "supplier": "<SUPPLIER_NAME>",
+      "description": "<DESCRIPTION>"
+    }
+  ]
+}

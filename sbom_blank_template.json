@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.4",
+  "version": 1,
+  "serialNumber": "urn:uuid:<AUTO_GENERATED>",
+  "metadata": {
+    "timestamp": "<ISO8601_TIMESTAMP>",
+    "tools": [
+      {
+        "vendor": "ChaosForge",
+        "name": "HIS Supply Chain Sentinel",
+        "version": "0.1.0"
+      }
+    ]
+  },
+  "components": [
+    {
+      "// ===== SBOM 填写说明 =====": "",
+      "// type: 组件类型，如 library、framework、application 等": "",
+      "type": "<library|framework|application>",
+      "// name: 包名/组件名（必填）": "",
+      "name": "<PACKAGE_NAME>",
+      "// version: 版本号（必填）": "",
+      "version": "<PACKAGE_VERSION>",
+      "// license: 许可证（选填，如 MIT、Apache-2.0、GPL-3.0）": "",
+      "license": "<LICENSE>",
+      "// purl: Package URL，统一资源定位符（选填，格式：pkg:maven/... 或 pkg:npm/...）": "",
+      "purl": "<PACKAGE_URL>",
+      "// supplier: 供应商/厂商名称（选填）": "",
+      "supplier": "<SUPPLIER_NAME>",
+      "// description: 组件描述（选填）": "",
+      "description": "<DESCRIPTION>"
+    }
+  ],
+  "// ===== 使用说明 =====": "",
+  "// 1. 将 <xxx> 替换为实际值": "",
+  "// 2. 删除所有 // 注释行（JSON 不支持注释，此处仅为指导）": "",
+  "// 3. 确保 components 数组中每个对象包含必填字段 name 和 version": "",
+  "// 4. 生成的 SBOM 可用于向 HIS 厂商索取正式供应链清单": "",
+  "// 5. 本模板支持直接粘贴到采购合同附件作为 SBOM 要求条款": ""
+}

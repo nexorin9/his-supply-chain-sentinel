@@ -1,0 +1,11 @@
+fastapi>=0.100.0
+typer>=0.9.0
+jinja2>=3.1.0
+uvicorn>=0.23.0
+requests>=2.31.0
+cyclonedx-json>=0.8.0
+python-dotenv>=1.0.0
+tqdm>=4.66.0
+aiosqlite>=0.19.0
+pefile>=2023.2.7
+python-magic>=0.4.27

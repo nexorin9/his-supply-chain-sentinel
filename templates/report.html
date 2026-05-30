@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIS 供应链安全扫描报告</title>
+    <style>
+        :root {
+            --critical-color: #dc2626;
+            --high-color: #ea580c;
+            --medium-color: #ca8a04;
+            --low-color: #65a30d;
+            --none-color: #22c55e;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        header {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+        header h1 { font-size: 1.75rem; margin-bottom: 0.5rem; }
+        header .meta { opacity: 0.9; font-size: 0.9rem; }
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid var(--border-color);
+        }
+        .card .label { color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0.5rem; }
+        .card .value { font-size: 2rem; font-weight: 700; }
+        .card.critical .value { color: var(--critical-color); }
+        .card.high .value { color: var(--high-color); }
+        .card.medium .value { color: var(--medium-color); }
+        .card.low .value { color: var(--low-color); }
+        .card.total .value { color: var(--text-primary); }
+        .risk-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .risk-badge.critical { background: #fee2e2; color: var(--critical-color); }
+        .risk-badge.high { background: #ffedd5; color: var(--high-color); }
+        .risk-badge.medium { background: #fef9c3; color: var(--medium-color); }
+        .risk-badge.low { background: #ecfccb; color: var(--low-color); }
+        .risk-badge.none { background: #dcfce7; color: var(--none-color); }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: #f8fafc; }
+        .collapsible { cursor: pointer; }
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+        .collapsible-content.open { max-height: 500px; }
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 2rem 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .vuln-detail {
+            background: #fffbeb;
+            border-left: 3px solid var(--medium-color);
+            padding: 1rem;
+            margin: 0.5rem 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .vuln-detail.critical { background: #fef2f2; border-color: var(--critical-color); }
+        .vuln-detail.high { background: #fff7ed; border-color: var(--high-color); }
+        .remediation-item {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        .remediation-item .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+        .remediation-item .package { font-weight: 600; }
+        .remediation-item .urgency { font-size: 0.875rem; color: var(--text-secondary); }
+        .toggle-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+        .toggle-btn:hover { background: #f1f5f9; }
+        .footer {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            padding: 2rem 0;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 HIS 供应链安全扫描报告</h1>
+            <div class="meta">
+                <div>生成时间: {{ generation_time }}</div>
+                <div>目标路径: {{ target_path }}</div>
+                <div>报告版本: {{ report_version }}</div>
+            </div>
+        </header>
+
+        <div class="summary-cards">
+            <div class="card total">
+                <div class="label">扫描组件总数</div>
+                <div class="value">{{ scan_summary.total_components }}</div>
+            </div>
+            <div class="card critical">
+                <div class="label">高危漏洞 (Critical)</div>
+                <div class="value">{{ scan_summary.vulnerability_summary.critical }}</div>
+            </div>
+            <div class="card high">
+                <div class="label">高危漏洞 (High)</div>
+                <div class="value">{{ scan_summary.vulnerability_summary.high }}</div>
+            </div>
+            <div class="card medium">
+                <div class="label">中危漏洞 (Medium)</div>
+                <div class="value">{{ scan_summary.vulnerability_summary.medium }}</div>
+            </div>
+            <div class="card low">
+                <div class="label">低危漏洞 (Low)</div>
+                <div class="value">{{ scan_summary.vulnerability_summary.low }}</div>
+            </div>
+        </div>
+
+        {% if overall_risk != "None" %}
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 1rem; margin-bottom: 2rem;">
+            <strong>⚠️ 总体风险等级:</strong>
+            <span class="risk-badge {{ overall_risk|lower }}">{{ overall_risk }}</span>
+            <span style="margin-left: 1rem; color: #991b1b;">
+                发现 {{ scan_summary.components_with_vulnerabilities }} 个组件存在漏洞，请优先处理高危项
+            </span>
+        </div>
+        {% endif %}
+
+        <h2 class="section-title">📦 组件漏洞详情</h2>
+        {% if component_list %}
+        <table>
+            <thead>
+                <tr>
+                    <th>包名</th>
+                    <th>版本</th>
+                    <th>生态系统</th>
+                    <th>风险等级</th>
+                    <th>漏洞数</th>
+                    <th>详情</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for comp in component_list %}
+                <tr>
+                    <td><code>{{ comp.package }}</code></td>
+                    <td>{{ comp.version }}</td>
+                    <td>{{ comp.ecosystem }}</td>
+                    <td>
+                        {% if comp.risk_level and comp.risk_level != "None" %}
+                        <span class="risk-badge {{ comp.risk_level|lower }}">{{ comp.risk_level }}</span>
+                        {% else %}
+                        <span class="risk-badge none">无</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ comp.vulnerability_count }}</td>
+                    <td>
+                        <button class="toggle-btn" onclick="toggleCollapse('vulns-{{ loop.index }}')">
+                            查看详情 ▼
+                        </button>
+                        <div id="vulns-{{ loop.index }}" class="collapsible-content">
+                            {% for vuln in comp.vulnerabilities %}
+                            <div class="vuln-detail {{ comp.risk_level|lower }}">
+                                <strong>CVE:</strong> {{ vuln.id }}<br>
+                                <strong>摘要:</strong> {{ vuln.summary }}<br>
+                                {% if vuln.cvss_score %}
+                                <strong>CVSS:</strong> {{ vuln.cvss_score }}
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--text-secondary); padding: 2rem; text-align: center;">
+            🎉 未发现漏洞组件，所有依赖安全
+        </p>
+        {% endif %}
+
+        <h2 class="section-title">🔧 修复建议</h2>
+        {% if remediation %}
+        {% for item in remediation %}
+        <div class="remediation-item">
+            <div class="header">
+                <span class="package">{{ item.package }} @ {{ item.current_version }}</span>
+                <span class="risk-badge {{ item.risk_level|lower }}">{{ item.risk_level }}</span>
+            </div>
+            <div class="urgency">优先级: {{ item.priority }} | 紧急度: {{ item.urgency }}</div>
+            <div style="margin-top: 0.5rem;">{{ item.action }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="color: var(--text-secondary); padding: 2rem; text-align: center;">
+            所有组件均无已知漏洞，无需修复
+        </p>
+        {% endif %}
+
+        <div class="footer">
+            <p>由 <strong>HIS Supply Chain Sentinel</strong> 生成 | 报告版本: {{ report_version }}</p>
+            <p>本报告仅供参考，实际修复方案请咨询安全专家</p>
+        </div>
+    </div>
+
+    <script>
+        function toggleCollapse(id) {
+            var el = document.getElementById(id);
+            el.classList.toggle('open');
+            var btn = el.previousElementSibling;
+            if (btn && btn.classList.contains('toggle-btn')) {
+                btn.textContent = el.classList.contains('open') ? '收起 ▲' : '查看详情 ▼';
+            }
+        }
+    </script>
+</body>
+</html>
